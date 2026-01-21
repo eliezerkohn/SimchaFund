@@ -1,0 +1,179 @@
+﻿@model ContributorsViewModel
+
+<div class="container">
+    <main role="main" class="pb-3" style="margin-top: 60px;">
+        <h1>Contributors</h1>
+
+        <div class="row mb-3">
+            <div class="col-md-2">
+                <button class="btn btn-danger" id="new-contributor">New Contributor</button>
+            </div>
+            <div class="col-md-6 d-flex align-items-center gap-2">
+                <input type="text" class="form-control form-control-sm" placeholder="Search" id="search" />
+                <button class="btn btn-danger" id="clear">Clear</button>
+            </div>
+            <div class="col-md-4 d-flex justify-content-end align-items-center">
+        @*         <h3>Total: @Model.bala.ToString("C")</h3> *@
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered">
+                <thead>
+                    <tr>
+                        <th>Deposit</th>
+                        <th>Name</th>
+                        <th>Phone Number</th>
+                        <th>Balance</th>
+                        <th class="text-center">Always Include</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    @if(Model.contributors != null)
+                    {
+                    @foreach (var contributor in Model.contributors)
+                    {
+                        <tr>
+                            <td>
+                                <button class="btn btn-success deposit-button" 
+                                data-contribid="@contributor.ContributorId"
+                                data-contribName="@contributor.FirstName @contributor.LastName">Deposit</button>
+                            </td>
+                            <td class="Name">@(contributor.FirstName) @(contributor.LastName)</td>
+                            <td>@contributor.PhoneNumber</td>
+                            <td>@contributor.ContributorBalance.ToString("C")</td>
+                            <td class="text-center">
+                                @if (contributor.AlwaysIncluded)
+                                {
+                                    <span>&#10003;</span>
+                                }
+                            </td>
+                            <td>
+                                    <a href="/Home/ContributorHistory?contributorid=@contributor.ContributorId&contributorName=@contributor.FirstName @contributor.LastName" class="btn btn-primary">Show History</a>
+                                <button 
+                                    data-first-name="@contributor.FirstName"
+                                    data-last-name="@contributor.LastName"
+                                    data-cell="@contributor.PhoneNumber"
+                                    data-id="@contributor.ContributorId"
+                                    data-always-include="@contributor.AlwaysIncluded"
+                                    class="btn btn-danger edit-contributor">
+                                    Edit
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="modal fade" id="newContributorModal" tabindex="-1" aria-labelledby="newContributorModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="newContributorModalLabel">New Contributor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                        <form method="post" action="/Home/AddContributor">
+                    <div class="mb-3">
+                        <label for="new-first-name" class="form-label">First Name</label>
+                                <input type="text" name="FirstName" class="form-control" id="new-first-name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="new-last-name" class="form-label">Last Name</label>
+                                <input type="text" name="LastName" class="form-control" id="new-last-name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="new-phone" class="form-label">Phone Number</label>
+                                <input type="text" name="PhoneNumber" class="form-control" id="new-phone" required>
+                    </div>
+                    <div class="form-check mb-3">
+                                <input type="checkbox" value="true" name="AlwaysIncluded" class="form-check-input" id="new-always-include">
+                                <label class="form-check-label" name="AlwaysIncluded" id="new-always-include">Always Include</label>
+                    </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                <button class="btn btn-primary" id="save-new-contributor">Save Contributor</button>
+                            </div>
+                        </form>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="editContributorModal" tabindex="-1" aria-labelledby="editContributorModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editContributorModalLabel">Edit Contributor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                        <form method="post" action="/Home/EditContributor">
+                    <input type="hidden" name="ContributorID" id="edit-id">
+                    <div class="mb-3">
+                        <label for="edit-first-name" class="form-label">First Name</label>
+                        <input type="text" name="FirstName" class="form-control" id="edit-first-name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-last-name" class="form-label">Last Name</label>
+                        <input type="text" name="LastName" class="form-control" id="edit-last-name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-phone" class="form-label">Phone Number</label>
+                        <input type="text" name="PhoneNumber" class="form-control" id="edit-phone" required>
+                    </div>
+                    <div class="form-check mb-3">
+                                <input type="checkbox" name="AlwaysIncluded" class="form-check-input" value="true" id="edit-always-include">
+                                <label class="form-check-label"  for="edit-always-include">Always Include</label>
+                    </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                <button class="btn btn-primary" id="save-edit-contributor">Save Changes</button>
+                            </div>
+                </form>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="depositModal" tabindex="-1" aria-labelledby="depositModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+                    <form method="post" action="/Home/AddDeposit">
+            <div class="modal-header">
+
+                <h5 class="modal-title" id="depositModalLabel">Make Deposit</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                        <label id="Contributor-Name"class="form-label"></label>
+                <div class="mb-3">
+                    
+                    <label for="deposit-amount" class="form-label">Amount</label>
+                            <input type="number" class="form-control" name="amount" id="deposit-amount" step="0.01" min="0" required>
+                </div>
+                        <input type="hidden"
+                               name="ContributorId"
+                               id="Contributor-ID" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button class="btn btn-success" id="save-deposit">Deposit</button>
+            </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+    </main>
+</div>
+@section Scripts {
+    <script src="/js/ContributorsJS.js"></script>
+}

@@ -1,0 +1,83 @@
+﻿@using SimchaFund.Data
+@model HomeViewModel
+
+<div b-2ya7vgwtda="" class="container">
+    <main b-2ya7vgwtda="" role="main" class="pb-3" style="margin-top: 60px;">
+
+        <div class="header">
+            <h1>Simchas</h1>
+        </div>
+        <div class="row header">
+            <div class="col-md-4">
+                <button class="btn btn btn-danger" id="new-simcha">New Simcha</button>
+            </div>
+        </div>
+        <div class="table-responsive mt-2">
+            <table class="table table-striped table-bordered">
+                <tbody>
+                    <tr>
+                        <th>Contributions</th>
+                        <th>Simcha Name</th>
+                        <th>Contributor Count</th>
+                        <th>Total</th>
+                        <th>Date</th>
+                    </tr>
+                    @if (Model.simchas != null)
+                    {
+                        foreach (Simcha simcha in Model.simchas)
+                        {
+                            <tr>
+                                <td>
+                                    <a class="btn btn-primary"
+                                       href="/Home/contributions?simchaid=@simcha.SimchaId&simchaName=@simcha.SimchaName">
+                                        Contributions
+                                    </a>
+                                </td>
+                                <td>@simcha.SimchaName</td>
+                                <td>
+                                    @simcha.ContributorsCount / @Model.TotalPeople
+                                </td>
+                                <td>@simcha.TotalContributed.ToString("C")</td>
+                                <td>@simcha.SimchaDate.ToString("MM/dd/yyyy")</td>
+                            </tr>
+                        }
+                    }
+
+
+
+                </tbody>
+            </table>
+        </div>
+        <div class="modal fade" tabindex="-1" role="dialog" id="newSimchaModal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">New Simcha</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form method="POST" action="/home/NewSimcha">
+                            <div class="form-group">
+                                <label class="form-label">Simcha Name</label>
+                                <input class="form-control" name="SimchaName" placeholder="Simcha Name" type="text">
+                            </div>
+                            <div class="form-group mt-3">
+                                <label class="form-label">Date</label>
+                                <input type="date" name="SimchaDate" class="form-control" id="datepicker">
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                                <button class="btn btn-primary" name="commit">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+@section Scripts {
+    <script src="/js/newSimcha-modal.js"></script>
+}

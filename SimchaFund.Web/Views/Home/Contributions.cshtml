@@ -1,0 +1,75 @@
+﻿@model ContributorsForSimchaViewModel
+
+<h1>
+    Contributors for the @Model.SimchaName Simcha
+</h1>
+
+<form method="post" action="/Home/updatecontributions">
+    <input type="hidden" name="simchaId" value="@Model.SimchaId" />
+
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Contribute</th>
+                <th>Name</th>
+                <th>Balance</th>
+                <th>Always Include</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Contributors != null)
+            @for (int i = 0; i < Model.Contributors.Count; i++)
+            {
+                var contributor = Model.Contributors[i];
+
+                <input type="hidden"
+                       name="contributors[@i].ContributorId"
+                       value="@contributor.ContributorId" />
+
+                <tr data-always-include="@contributor.AlwaysIncluded">
+                    <td class="text-center">
+                        <div class="form-check form-switch">
+                                <input class="form-check-input"
+                                       style="width: 4rem; height: 2rem;"
+                                       type="checkbox"
+                                       name="contributors[@i].Include"
+                                       value="true"
+                                       checked="@contributor.Include"/>
+                        </div>
+                            <input type="hidden"
+                                   name="contributors[@i].Include"
+                                   value="false" />
+                    </td>
+
+                    <td>@contributor.FirstName @contributor.LastName</td>
+
+                    <td>@contributor.ContributorBalance.ToString("C")</td>
+
+                        <td class="text-center">
+                            @if (contributor.AlwaysIncluded)
+                            {
+                                <i class="always-include-icon bi bi-check" style="font-size:30px"></i>
+                            }
+                        </td>
+
+                    <td>
+                        <input type="text"
+                               class="Amount form-control"
+                               
+                                   name="contributors[@i].ContributeAmount"
+                               value="@contributor.ContributeAmount"/>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="text-center">
+        <button class="btn btn-lg btn-danger">Update</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="@Url.Content("~/js/contribution.js")"></script>
+}
